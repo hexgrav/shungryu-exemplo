@@ -266,7 +266,7 @@
 <div id="preloader" aria-hidden="true"><div><div class="pk">劍龍<span>不退</span></div><div class="pl"><i></i></div></div></div>
 <div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div>
 <div class="wash"></div>
-<canvas id="laser" aria-hidden="true"></canvas>
+<canvas id="laser" class="flux-lines-canvas" aria-hidden="true"></canvas>
 <canvas id="ink" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
@@ -731,116 +731,263 @@
 })();
 </script>
 <script>
-/* Laser Flow + Ripple Distortion (port leve dos shaders do kit, WebGL puro) */
+/* FluxLines (props do usuario: vermelhos puros, glow 2, fluxo down, swirl no clique) */
 (function(){
   var cv = document.getElementById("laser");
-  var gl = cv.getContext("webgl", {alpha:true, antialias:false});
-  if (!gl) return; /* fundo CSS continua como fallback */
+  var gl = cv.getContext("webgl2", {alpha:true, premultipliedAlpha:true, antialias:false, depth:false, stencil:false});
+  if (!gl) return;
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VERTEX = `#version 300 es
+in vec2 aPosition;
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+  var FIELD = `
+float hash(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 
-  var VERT = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
-  var FRAG = [
-    "precision highp float;",
-    "uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse;",
-    "uniform vec3 uWaves[10];", /* xy = centro (uv), z = instante de nascimento */
-    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }",
-    "float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);",
-    "  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }",
-    "void main(){",
-    "  vec2 uv = gl_FragCoord.xy / uRes;",
-    "  float aspect = uRes.x / uRes.y;",
-    "  vec2 q = uv; q.x *= aspect;",
-    /* Ripple Distortion: cada clique/movimento empurra o uv em ondas */
-    "  for(int i=0;i<10;i++){",
-    "    float age = uTime - uWaves[i].z;",
-    "    if(age < 0.0 || age > 3.5) continue;",
-    "    vec2 c = uWaves[i].xy; c.x *= aspect;",
-    "    float d = length(q - c);",
-    "    float w = sin(d*46.0 - age*7.0) * exp(-d*2.6) * exp(-age*1.5);",
-    "    q += normalize(q - c + 0.0001) * w * 0.012;",
-    "  }",
-    "  vec2 p = q;",
-    /* Laser Flow: feixes que fluem e convergem para a altura do mouse */
-    "  float t = uTime * 0.55;",
-    "  float flowBand = noise(vec2(p.x*3.0 - t*1.6, p.y*9.0 + t*0.7));",
-    "  float lanes = pow(0.5 + 0.5*sin(p.y*44.0 + flowBand*7.0 + sin(p.x*4.0 - t*2.0)*1.6), 7.0);",
-    "  float beamY = uMouse.y + sin(p.x*7.0 - t*3.0)*0.045 + sin(p.x*17.0 + t*5.0)*0.018;",
-    "  float beam = exp(-abs(p.y - beamY) * 26.0) * 0.9 + exp(-abs(p.y - beamY) * 90.0) * 1.4;",
-    "  float sweep = smoothstep(0.0, 1.4, uv.x + sin(uTime*0.24)*0.35);",
-    "  float glow = beam * sweep + lanes * 0.30 * smoothstep(0.15, 0.9, uv.x);",
-    "  vec3 col = vec3(0.012, 0.010, 0.010);",
-    "  col += vec3(0.55, 0.05, 0.02) * glow;",
-    "  col += vec3(1.0, 0.32, 0.16) * beam * 0.55;",
-    "  col += vec3(1.0, 0.85, 0.78) * pow(max(beam - 0.55, 0.0), 2.0) * 0.9;",
-    "  float vig = smoothstep(1.25, 0.35, length(uv - 0.5));",
-    "  gl_FragColor = vec4(col * (0.35 + 0.65*vig), 1.0);",
-    "}"
-  ].join("\n");
+float smin(float a, float b, float k) {
+  float r = exp2(-a / k) + exp2(-b / k);
+  return -k * log2(r);
+}
 
-  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+float sinlerp(float a, float b, float w) {
+  return mix(a, b, (sin(w * 3.14159265 - 3.14159265 / 2.0) + 1.0) / 2.0);
+}
+
+float vn(vec2 p, float s, float seed) {
+  vec2 cellp = floor(p / s);
+  vec2 relp = mod(p, s);
+  float g1 = hash(vec3(cellp, seed));
+  float g2 = hash(vec3(cellp.x + 1.0, cellp.y, seed));
+  float g3 = hash(vec3(cellp.x + 1.0, cellp.y + 1.0, seed));
+  float g4 = hash(vec3(cellp.x, cellp.y + 1.0, seed));
+  float bx = sinlerp(g1, g2, relp.x / s);
+  float tx = sinlerp(g4, g3, relp.x / s);
+  return sinlerp(bx, tx, relp.y / s);
+}
+
+float dbn(vec2 p, float s, float seed) {
+  float o = s / 2.0;
+  float n0 = vn(p, s, seed);
+  float n1 = vn(p + vec2(o, o), s, seed + 0.1);
+  float n2 = vn(p + vec2(-o, o), s, seed + 0.2);
+  float n3 = vn(p + vec2(o, -o), s, seed + 0.3);
+  float n4 = vn(p + vec2(-o, -o), s, seed + 0.4);
+  return (2.0 * n0 + 1.5 * n1 + 1.25 * n2 + 1.125 * n3 + n4) / 7.0;
+}
+`;
+  var FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform vec2 uFlow;
+uniform float uSpeed;
+uniform float uScale;
+uniform float uTurbulence;
+uniform float uFluidity;
+uniform float uRimWidth;
+uniform float uSharpness;
+uniform float uShimmer;
+uniform float uGlow;
+uniform float uLine;
+uniform float uMaxHalf;
+uniform vec3 uColors[8];
+uniform int uColorCount;
+uniform vec4 uMagnet;
+uniform vec4 uSwirl;
+uniform float uReveal;
+uniform float uLight;
+uniform float uOpaque;
+uniform vec3 uBackground;
+uniform float uOpacity;
+out vec4 outColor;
+${FIELD}
+
+vec3 palette(float h) {
+  float x = clamp(h, 0.0, 1.0) * float(uColorCount - 1);
+  int i = int(floor(x));
+  int j = min(i + 1, uColorCount - 1);
+  return mix(uColors[i], uColors[j], smoothstep(0.0, 1.0, x - float(i)));
+}
+
+void main() {
+  float ref = 700.0 / max(uScale, 0.05);
+  vec2 frag = gl_FragCoord.xy;
+  vec2 toMagnet = (frag - uMagnet.xy) / uResolution.y;
+  float pull = uMagnet.z * exp(-dot(toMagnet, toMagnet) / (uMagnet.w * uMagnet.w));
+  if (pull > 0.001) {
+    float angle = pull * 0.55;
+    float c = cos(angle);
+    float s = sin(angle);
+    frag = uMagnet.xy + mat2(c, s, -s, c) * (frag - uMagnet.xy);
+  }
+  if (uSwirl.w > 0.0) {
+    vec2 d = frag - uSwirl.xy;
+    float reach = uSwirl.z;
+    float angle = uSwirl.w * exp(-dot(d, d) / (reach * reach));
+    float c = cos(angle);
+    float s = sin(angle);
+    frag = uSwirl.xy + mat2(c, s, -s, c) * d;
+  }
+  vec2 p = frag / uResolution.y * ref;
+
+  float spd = 200.0 * uSpeed;
+  float t = uTime;
+  vec2 dir = uFlow;
+  vec2 perp = vec2(-dir.y, dir.x);
+  float distort1 = vn(p + perp * (t * spd), 60.0, 10.0) * 50.0 * uTurbulence;
+  float distort2 = vn(p - perp * (t * spd), 120.0, 15.0) * 100.0 * uTurbulence;
+  float peaks = dbn(p + distort1 + dir * (t * spd * 0.5), 40.0, 1.0);
+  float peaks2 = dbn(p + distort2 - dir * (t * spd * 0.5), 40.0, 0.0);
+  float field = smin(peaks, peaks2, max(uFluidity, 0.001));
+
+  float slope = length(vec2(dFdx(field), dFdy(field)));
+  float gap = abs(field - 0.4);
+  float pixels = gap / max(slope, 1e-6);
+  float halfBand = max(uRimWidth, 0.001) * 0.5;
+  float across = max(gap / halfBand, pixels / uMaxHalf);
+  float band = 5.0 * uRimWidth * (1.0 - across);
+  float reveal = smoothstep(0.2, 0.85, pull);
+  float shimmer = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);
+  float lit = clamp(band - shimmer, 0.0, 1.0);
+  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);
+  float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;
+  float shine = clamp(glow, 0.0, 1.0);
+  float energy = max(shine * shine, core * 0.85) * uReveal;
+
+  float h = clamp(0.5 + (peaks - peaks2) * 0.8, 0.0, 1.0);
+  vec3 tint = palette(h);
+
+  if (uLight > 0.5) {
+    float chroma = max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b));
+    vec3 ink = mix(vec3(0.07, 0.07, 0.08), tint * 0.55, clamp(chroma * 1.6, 0.0, 1.0));
+    float cover = energy * uOpacity;
+    outColor = uOpaque > 0.5 ? vec4(mix(uBackground, ink, cover), 1.0) : vec4(ink * cover, cover);
+    return;
+  }
+
+  vec3 light = tint * energy * uOpacity;
+  outColor = uOpaque > 0.5 ? vec4(uBackground + light, 1.0) : vec4(light, max(light.r, max(light.g, light.b)));
+}`;
+
+  function compile(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){ console.warn(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  }
   var prog = gl.createProgram();
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  var vs = compile(gl.VERTEX_SHADER, VERTEX), fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+  if (!vs || !fs) return;
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+  gl.bindAttribLocation(prog, 0, "aPosition");
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   gl.useProgram(prog);
 
+  var u = {};
+  var count = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (var i=0;i<count;i++){
+    var info = gl.getActiveUniform(prog, i);
+    if (info) u[info.name.replace("[0]","")] = gl.getUniformLocation(prog, info.name);
+  }
   var buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-  var loc = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  var uRes = gl.getUniformLocation(prog, "uRes");
-  var uTime = gl.getUniformLocation(prog, "uTime");
-  var uMouse = gl.getUniformLocation(prog, "uMouse");
-  var uWaves = gl.getUniformLocation(prog, "uWaves[0]");
+  /* props enviadas pelo usuario */
+  var S = {
+    colors: [[252/255,0,0],[1,0,0],[247/255,0,0]],
+    speed:.5, scale:1.6, turbulence:1, fluidity:.1, rimWidth:.2,
+    lineWidth:1, glow:2, sharpness:2.5, shimmer:1.5,
+    flow:[0,-1], mouseStrength:1, mouseRadius:.35, opacity:1
+  };
+  var palette = new Float32Array(8*3);
+  S.colors.forEach(function(c,i){ palette[i*3]=c[0]; palette[i*3+1]=c[1]; palette[i*3+2]=c[2]; });
 
-  var waves = [], wi = 0;
-  function addWave(x, y, now){
-    waves[wi] = [x, y, now]; wi = (wi+1) % 10;
+  var pointer = {x:0,y:0,inside:false}, magnet = {x:0,y:0,active:0}, swirl = {x:0,y:0,age:10};
+  var time = 0, reveal = reduced ? 1 : 0, last = 0, raf = 0, INTRO = 1.8;
+  var clamp = function(v,a,b){ return Math.min(Math.max(v,a),b); };
+
+  function render(){
+    var ratio = Math.min(devicePixelRatio||1, 2);
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform2f(u.uResolution, cv.width, cv.height);
+    gl.uniform1f(u.uTime, time);
+    gl.uniform2f(u.uFlow, S.flow[0], S.flow[1]);
+    gl.uniform1f(u.uSpeed, S.speed);
+    gl.uniform1f(u.uScale, S.scale);
+    gl.uniform1f(u.uTurbulence, S.turbulence);
+    gl.uniform1f(u.uFluidity, S.fluidity);
+    gl.uniform1f(u.uRimWidth, S.rimWidth);
+    gl.uniform1f(u.uSharpness, S.sharpness);
+    gl.uniform1f(u.uShimmer, S.shimmer);
+    gl.uniform1f(u.uGlow, S.glow);
+    gl.uniform1f(u.uLine, S.lineWidth * ratio * 0.5);
+    gl.uniform1f(u.uMaxHalf, 28 * ratio);
+    gl.uniform3fv(u.uColors, palette);
+    gl.uniform1i(u.uColorCount, S.colors.length);
+    gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active * S.mouseStrength, S.mouseRadius);
+    var age = swirl.age;
+    var twist = 1.9 * Math.min(1, age/0.23) * Math.exp(-Math.max(0, age-0.23)*1.1);
+    gl.uniform4f(u.uSwirl, swirl.x, swirl.y, cv.height*0.22*(1+age*0.5), age < 6 ? twist : 0);
+    var intro = Math.min(1, reveal);
+    gl.uniform1f(u.uReveal, intro*intro*(3-2*intro));
+    gl.uniform1f(u.uLight, 0);
+    gl.uniform1f(u.uOpaque, 0);
+    gl.uniform3fv(u.uBackground, [0.004,0.004,0.004]);
+    gl.uniform1f(u.uOpacity, S.opacity);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  function frame(now){
+    raf = 0;
+    if (document.hidden) return;
+    var dt = last ? clamp((now-last)/1000, 0.0005, 0.05) : 1/60; last = now;
+    if (!reduced) time += dt;
+    swirl.age += dt;
+    if (!reduced && reveal < 1) reveal = Math.min(1, reveal + dt/INTRO);
+    var follow = 1 - Math.exp(-dt/0.15);
+    if (pointer.inside){ magnet.x += (pointer.x-magnet.x)*follow; magnet.y += (pointer.y-magnet.y)*follow; }
+    var target = pointer.inside ? 1 : 0;
+    magnet.active += (target-magnet.active)*(1-Math.exp(-dt/0.3));
+    if (Math.abs(target-magnet.active) < 0.001) magnet.active = target;
+    render();
+    var busy = !reduced && (reveal < 1 || swirl.age < 6 || magnet.active !== target);
+    if (busy || !reduced) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  function wake(){ if(!raf && !document.hidden) raf = requestAnimationFrame(frame); }
   function resize(){
-    var dpr = Math.min(devicePixelRatio || 1, 1.5);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    gl.viewport(0, 0, cv.width, cv.height);
+    var dpr = Math.min(devicePixelRatio||1, 2);
+    cv.width = Math.max(1, Math.round(innerWidth*dpr));
+    cv.height = Math.max(1, Math.round(innerHeight*dpr));
+    render(); wake();
   }
-  resize(); addEventListener("resize", resize);
-
-  var mouse = {x:.82, y:.38}, lastWave = 0, lastPos = null;
+  function locate(e){
+    var ratio = cv.width / Math.max(1, innerWidth);
+    pointer.inside = e.clientX>=0 && e.clientY>=0 && e.clientX<=innerWidth && e.clientY<=innerHeight;
+    pointer.x = e.clientX * ratio;
+    pointer.y = (innerHeight - e.clientY) * ratio;
+  }
   addEventListener("pointermove", function(e){
-    mouse.x = e.clientX / innerWidth; mouse.y = 1 - e.clientY / innerHeight;
-    var now = performance.now()/1000;
-    if (lastPos && now - lastWave > .16){
-      var dx = e.clientX-lastPos.x, dy = e.clientY-lastPos.y;
-      if (dx*dx + dy*dy > 3600){ addWave(mouse.x, mouse.y, now); lastWave = now; }
-    }
-    lastPos = {x:e.clientX, y:e.clientY};
+    var was = pointer.inside; locate(e);
+    if (pointer.inside && !was && magnet.active < 0.05){ magnet.x = pointer.x; magnet.y = pointer.y; }
+    wake();
   }, {passive:true});
   addEventListener("pointerdown", function(e){
-    addWave(e.clientX/innerWidth, 1 - e.clientY/innerHeight, performance.now()/1000);
+    locate(e);
+    if (pointer.inside && !reduced){ swirl.x = pointer.x; swirl.y = pointer.y; swirl.age = 0; wake(); }
   }, {passive:true});
-
-  var t0 = performance.now()/1000, running = true;
-  document.addEventListener("visibilitychange", function(){
-    running = !document.hidden;
-    if (running) requestAnimationFrame(frame);
-  });
-  function frame(){
-    if (!running) return;
-    var now = performance.now()/1000 - t0 + (reduced ? 4.2 : 0);
-    gl.uniform2f(uRes, cv.width, cv.height);
-    gl.uniform1f(uTime, now);
-    gl.uniform2f(uMouse, mouse.x * (cv.width/cv.height), mouse.y);
-    var flat = [];
-    for (var i=0;i<10;i++){ var w = waves[i] || [0,0,-99]; flat.push(w[0], w[1], w[2]); }
-    gl.uniform3fv(uWaves, flat);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!reduced) requestAnimationFrame(frame);
-  }
-  addWave(.82, .38, 0.4);
-  requestAnimationFrame(frame);
+  addEventListener("pointerleave", function(){ pointer.inside = false; wake(); });
+  document.addEventListener("visibilitychange", function(){ last = 0; wake(); });
+  addEventListener("resize", resize);
+  resize(); wake();
 })();
 </script>
 </body>
