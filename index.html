@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShungRyu — o escudo que não se move</title>
+<meta name="description" content="Site-exemplo de ShungRyu, mestre de espada lendário e guardião imóvel: tinta, aço e muralha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Ma+Shan+Zheng&family=Manrope:wght@400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a09; --surface:#161310; --surface2:#1d1915;
+    --line:rgba(236,229,216,.10);
+    --text:#ece5d8; --muted:#a89f8d;
+    --accent:#d64533; --accent-deep:#a82f20; --gold:#c9a45c;
+    --radius:14px;
+    --ease-out:cubic-bezier(.2,.8,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Manrope",system-ui,sans-serif;
+    line-height:1.65; overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  ::selection{background:var(--accent);color:#fff}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* ---------- fundo: tinta ---------- */
+  #ink{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+  .wash{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(60rem 34rem at 85% -10%, rgba(214,69,51,.10), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 110%, rgba(201,164,92,.07), transparent 55%),
+      linear-gradient(180deg,#0d0c0a 0%, #0b0a09 45%, #080707 100%);}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");}
+
+  .wrap{position:relative;z-index:2;width:min(1180px,92vw);margin:0 auto}
+  .mono{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .rule{width:44px;height:1px;background:var(--accent);border:0}
+
+  /* ---------- nav ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s var(--ease-out),border-color .3s}
+  header.scrolled{background:rgba(11,10,9,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 0}
+  .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;font-weight:800;letter-spacing:.22em;font-size:.85rem}
+  .brand .seal-mini{width:30px;height:30px;background:var(--accent);color:#fff;display:grid;place-items:center;
+    font-family:"Ma Shan Zheng",serif;font-size:1rem;border-radius:4px;transform:rotate(-3deg)}
+  .links{display:flex;gap:2rem}
+  .links a{text-decoration:none;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .15s var(--ease-out);position:relative}
+  @media (hover:hover){
+    .links a:hover{color:var(--text)}
+    .links a::after{content:"";position:absolute;left:0;bottom:-6px;height:1px;width:0;background:var(--accent);transition:width .25s var(--ease-out)}
+    .links a:hover::after{width:100%}
+  }
+  @media (max-width:640px){.links{display:none}}
+
+  .btn{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:800;font-size:.95rem;
+    padding:.95rem 1.7rem;border-radius:999px;border:1px solid transparent;cursor:pointer;
+    transition:transform .15s var(--ease-out),background .25s var(--ease-out),border-color .25s;
+    will-change:transform}
+  .btn:active{transform:scale(.96)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 34px rgba(214,69,51,.28)}
+  @media (hover:hover){.btn-primary:hover{background:var(--accent-deep)}}
+  .btn-ghost{background:transparent;color:var(--text);border-color:rgba(236,229,216,.28)}
+  @media (hover:hover){.btn-ghost:hover{border-color:var(--text)}}
+  .btn-small{padding:.6rem 1.2rem;font-size:.82rem}
+
+  /* ---------- herói ---------- */
+  .hero{min-height:100svh;display:flex;align-items:center;padding:8.5rem 0 5rem;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:3rem;align-items:center;width:100%}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+  .hero h1{font-family:"Cormorant Garamond",serif;font-weight:600;line-height:.92;font-size:clamp(3.4rem,10vw,7.5rem);letter-spacing:.01em}
+  .hero h1 .thin{display:block;font-weight:500;color:var(--muted)}
+  .hero .lead{margin-top:1.6rem;font-size:clamp(1.05rem,2vw,1.3rem);color:#d8cfbc;max-width:34rem}
+  .hero .lead strong{color:#fff}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:2.2rem}
+  .microcopy{font-size:.82rem;color:var(--muted)}
+  .proof{display:flex;gap:1.8rem;flex-wrap:wrap;margin-top:2.6rem;padding-top:1.6rem;border-top:1px solid var(--line)}
+  .proof b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.7rem;font-weight:600;line-height:1}
+  .proof span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+  .stage{position:relative;display:grid;place-items:center;min-height:340px}
+  .kanji-big{font-family:"Ma Shan Zheng",serif;font-size:clamp(7rem,18vw,13rem);line-height:1;color:rgba(236,229,216,.14);
+    writing-mode:vertical-rl;letter-spacing:.06em;user-select:none}
+  .stance{position:absolute;inset:auto 0 8% 0;text-align:center}
+  .seal{position:absolute;right:6%;top:6%;width:92px;height:92px;background:var(--accent);color:#fff;border-radius:8px;
+    display:grid;place-items:center;font-family:"Ma Shan Zheng",serif;font-size:2.1rem;line-height:1.15;text-align:center;
+    transform:rotate(-6deg) scale(2.4);opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .seal.stamped{animation:stamp .45s var(--ease-out) forwards}
+  @keyframes stamp{0%{transform:rotate(-6deg) scale(2.4);opacity:0}
+    60%{transform:rotate(-6deg) scale(.94);opacity:1}
+    100%{transform:rotate(-6deg) scale(1);opacity:1}}
+  .scroll-cue{position:absolute;left:50%;bottom:1.6rem;transform:translateX(-50%);text-align:center;color:var(--muted);
+    font-size:.7rem;letter-spacing:.3em;text-transform:uppercase}
+  .scroll-cue::after{content:"";display:block;width:1px;height:44px;margin:.6rem auto 0;background:linear-gradient(180deg,var(--accent),transparent);
+    animation:drip 2.2s var(--ease-out) infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}
+    56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* reveal (Jakub: stagger 100ms, blur 4px, 12px, 300ms) */
+  .rv{opacity:0;transform:translateY(12px);filter:blur(4px);transition:opacity .3s var(--ease-out),transform .3s var(--ease-out),filter .3s var(--ease-out)}
+  .rv.in{opacity:1;transform:none;filter:none}
+  .hero .rv{transition-delay:calc(var(--d,0) * 100ms),calc(var(--d,0) * 100ms),calc(var(--d,0) * 100ms)}
+
+  /* ---------- seções ---------- */
+  section{padding:7rem 0;position:relative}
+  .sec-head{margin-bottom:3.2rem;max-width:44rem}
+  .sec-head h2{font-family:"Cormorant Garamond",serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:600;line-height:1.05;margin:.9rem 0 1rem}
+  .sec-head p{color:var(--muted);font-size:1.05rem}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  @media (max-width:860px){.cards{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);
+    border-radius:var(--radius);padding:2.2rem 1.9rem;position:relative;overflow:hidden;
+    transition:transform .25s var(--ease-out),border-color .25s}
+  @media (hover:hover){.card:hover{transform:translateY(-6px);border-color:rgba(214,69,51,.45)}}
+  .card::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--accent);
+    transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out)}
+  @media (hover:hover){.card:hover::before{transform:scaleX(1)}}
+  .card .kanji{font-family:"Ma Shan Zheng",serif;font-size:3rem;color:var(--accent);line-height:1}
+  .card h3{font-family:"Cormorant Garamond",serif;font-size:1.6rem;margin:1rem 0 .5rem;font-weight:600}
+  .card p{color:var(--muted);font-size:.98rem}
+  .card .tag{display:inline-block;margin-top:1.2rem;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);border:1px solid rgba(201,164,92,.35);border-radius:999px;padding:.35rem .8rem}
+
+  .quote{text-align:center;padding:8rem 0}
+  .quote blockquote{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(1.9rem,4.6vw,3.4rem);
+    line-height:1.2;max-width:52rem;margin:1.4rem auto 0;font-weight:500}
+  .quote .who{margin-top:1.6rem;color:var(--muted);font-size:.8rem;letter-spacing:.26em;text-transform:uppercase}
+
+  .timeline{border-top:1px solid var(--line)}
+  .step{display:grid;grid-template-columns:130px 1fr;gap:2rem;padding:2rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+  @media (max-width:640px){.step{grid-template-columns:1fr;gap:.4rem}}
+  .step .year{font-family:"Cormorant Garamond",serif;font-size:1.9rem;color:var(--accent)}
+  .step h3{font-size:1.15rem;font-weight:800;margin-bottom:.3rem}
+  .step p{color:var(--muted);max-width:38rem}
+
+  .faq{max-width:46rem}
+  details{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:.9rem;overflow:hidden}
+  summary{cursor:pointer;padding:1.2rem 1.5rem;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:"Cormorant Garamond",serif;font-size:1.6rem;color:var(--accent);transition:transform .2s var(--ease-out)}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{padding:0 1.5rem 1.4rem;color:var(--muted)}
+
+  .final{text-align:center;border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);
+    background:radial-gradient(40rem 18rem at 50% 0%,rgba(214,69,51,.14),transparent 65%),var(--surface);
+    padding:4.5rem 2rem}
+  .final h2{font-family:"Cormorant Garamond",serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:600;line-height:1.1;margin:.8rem 0 1rem}
+  .final p{color:var(--muted);max-width:30rem;margin:0 auto 2rem}
+
+  footer{padding:3rem 0 4rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+  .foot{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+    .rv{opacity:1;transform:none;filter:none}
+    .seal{opacity:1;transform:rotate(-6deg) scale(1)}
+    .scroll-cue::after{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wash"></div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#topo"><span class="seal-mini">劍</span> SHUNGRYU</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="#filosofia">Filosofia</a>
+      <a href="#caminho">Caminho</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="#contato">Solicitar demonstração</a>
+  </div>
+</header>
+
+<main id="topo" style="position:relative;z-index:2">
+  <!-- HERÓI -->
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <p class="mono rv" style="--d:0">Mestre de espada · Guardião imóvel · Tank</p>
+        <h1 class="rv" style="--d:1">Shung<span class="thin">Ryu</span></h1>
+        <p class="lead rv" style="--d:2">Trinta anos em uma postura: <strong>não recuar</strong>. ShungRyu absorve a pressão inteira na lâmina e no corpo — quem está atrás dele, não cai.</p>
+        <div class="hero-ctas rv" style="--d:3">
+          <a class="btn btn-primary" href="#contato">Solicitar demonstração</a>
+          <span class="microcopy">Resposta em 48h · sem compromisso</span>
+        </div>
+        <div class="proof rv" style="--d:4">
+          <div><b>30+</b><span>anos de prática</span></div>
+          <div><b>0</b><span>recuos registrados*</span></div>
+          <div><b>1</b><span>postura, sempre</span></div>
+        </div>
+      </div>
+      <div class="stage rv" style="--d:2" aria-hidden="true">
+        <div class="kanji-big">劍龍不退</div>
+        <div class="seal" id="seal">劍<br>龍</div>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">Role</div>
+  </div>
+
+  <!-- FILOSOFIA TANK -->
+  <section id="filosofia">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="mono">Filosofia · 坦克之道</p>
+        <h2>Um tank não vence.<br>Ele <span style="color:var(--accent)">impede a derrota</span>.</h2>
+        <p>Velocidade é para quem pode fugir. ShungRyu escolheu o outro caminho: ser a muralha. Três pilares sustentam a postura inteira.</p>
+      </div>
+      <div class="cards">
+        <article class="card rv">
+          <div class="kanji">穩</div>
+          <h3>Base inabalável</h3>
+          <p>Pés enraizados, peso distribuído, centro baixo. Antes do primeiro golpe, a posição já decidiu o resultado: nada empurra quem não tem para onde cair.</p>
+          <span class="tag">Defesa estrutural</span>
+        </article>
+        <article class="card rv">
+          <div class="kanji">守</div>
+          <h3>Absorver para proteger</h3>
+          <p>A lâmina larga recebe o impacto no lugar dos outros. É o trabalho do tank: tomar a pressão de frente para que aliados, alunos e espectadores fiquem a salvo atrás da linha.</p>
+          <span class="tag">Guarda dos outros</span>
+        </article>
+        <article class="card rv">
+          <div class="kanji">斷</div>
+          <h3>Cortar uma vez só</h3>
+          <p>Quem não se move não desperdiça nada. Um único corte, no fim, quando o avanço do oponente já morreu contra a muralha. Economia total: zero esforço perdido.</p>
+          <span class="tag">Contra-ataque único</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITAÇÃO -->
+  <section class="quote" aria-label="Citação">
+    <div class="wrap">
+      <hr class="rule rv" style="margin:0 auto">
+      <blockquote class="rv">“A espada não corta o inimigo.<br>Corta a distração — e quem<br>está atrás de mim, não cai.”</blockquote>
+      <p class="who rv">ShungRyu · máxima do dojo</p>
+    </div>
+  </section>
+
+  <!-- CAMINHO -->
+  <section id="caminho">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="mono">O caminho · 修行</p>
+        <h2>De aprendiz a muralha</h2>
+        <p>A trajetória de quem decidiu que ficar era mais difícil — e mais honroso — do que avançar.</p>
+      </div>
+      <div class="timeline">
+        <div class="step rv"><div class="year">1994</div><div><h3>Primeira postura</h3><p>Começa aos pés do mestre com uma única lição repetida por um ano: ficar de pé onde foi colocado, sem deslocar um centímetro.</p></div></div>
+        <div class="step rv"><div class="year">2004</div><div><h3>A lâmina larga</h3><p>Adota a espada pesada de guarda larga. Menos rápida, mais honesta: feita para receber impacto, não para impressionar.</p></div></div>
+        <div class="step rv"><div class="year">2016</div><div><h3>Guardião de dojo</h3><p>Passa a sustentar a posição de escudo em apresentações e treinos coletivos — o aluno mais novo fica sempre atrás dele.</p></div></div>
+        <div class="step rv"><div class="year">Hoje</div><div><h3>Demonstrações e aulas</h3><p>Ensina a postura de tank para praticantes de todos os níveis: defesa, presença e o corte único que encerra a luta.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="perguntas">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="mono">Perguntas frequentes</p>
+        <h2>Antes de<br>perguntar à lâmina</h2>
+      </div>
+      <div class="faq">
+        <details class="rv"><summary>Um tank de espada é lento demais?</summary><p>Lento é quem precisa correr. A postura imóvel elimina cada passo perdido: a energia gasta em deslocamento vira presença. O oponente chega cansado; a muralha, não.</p></details>
+        <details class="rv"><summary>Quem pode aprender essa postura?</summary><p>Qualquer pessoa, de iniciante a praticante experiente. A aula começa pela base e pela respiração — força bruta não é pré-requisito, paciência é.</p></details>
+        <details class="rv"><summary>As demonstrações são seguras?</summary><p>Sim. Lâminas de treino, distâncias controladas e a guarda de ShungRyu sempre entre o praticante e qualquer risco. Esse é, afinal, o trabalho dele.</p></details>
+        <details class="rv"><summary>Como agendo uma demonstração?</summary><p>Pelo botão abaixo. Sem compromisso: você conta o objetivo e recebe uma proposta com formato, duração e custo em até 48 horas.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section id="contato" style="padding-top:2rem">
+    <div class="wrap">
+      <div class="final rv">
+        <p class="mono">A linha de frente espera</p>
+        <h2>Quem está atrás de você,<br>fica de pé.</h2>
+        <p>Solicite uma demonstração ou aula experimental e aprenda a postura que não recua — do primeiro enraizamento ao corte único.</p>
+        <a class="btn btn-primary" href="mailto:contato@exemplo.local?subject=Demonstra%C3%A7%C3%A3o%20com%20ShungRyu">Solicitar demonstração</a>
+        <p class="microcopy" style="margin-top:1rem">Resposta em 48h · sem compromisso · cancela quando quiser</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand" style="font-size:.8rem"><span class="seal-mini" style="width:26px;height:26px;font-size:.85rem">劍</span> SHUNGRYU</span>
+    <span>*Site-exemplo: personagem fictício criado para demonstração de design. Nenhum vínculo com pessoa ou escola real.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* header */
+  var bar = document.getElementById("topbar");
+  addEventListener("scroll", function(){ bar.classList.toggle("scrolled", scrollY > 24); }, {passive:true});
+
+  /* selo carimba quando o herói aparece */
+  var seal = document.getElementById("seal");
+  if (!reduced) setTimeout(function(){ seal.classList.add("stamped"); }, 650);
+  else seal.classList.add("stamped");
+
+  /* reveals por seção */
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} });
+  }, {threshold:.12});
+  document.querySelectorAll(".rv:not(.hero .rv)").forEach(function(el){ io.observe(el); });
+  document.querySelectorAll(".hero .rv").forEach(function(el){ el.classList.add("in"); });
+
+  /* tinta: cinzas subindo + rastro de pincel (aditivo, pausa fora da tela) */
+  if (reduced) return;
+  var cv = document.getElementById("ink"), ctx = cv.getContext("2d");
+  var W, H, parts = [], trail = [], running = true, last = 0;
+  function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize(); addEventListener("resize", resize);
+  function spawn(){ return {x:Math.random()*W, y:H + 10, r:Math.random()*2+0.6, s:Math.random()*.35+.12, drift:(Math.random()-.5)*.3, a:Math.random()*.5+.15}; }
+  for (var i=0;i<70;i++){ var p=spawn(); p.y=Math.random()*H; parts.push(p); }
+
+  var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (fine) addEventListener("pointermove", function(e){
+    trail.push({x:e.clientX, y:e.clientY, life:1});
+    if (trail.length > 26) trail.shift();
+  }, {passive:true});
+
+  document.addEventListener("visibilitychange", function(){ running = !document.hidden; if(running) requestAnimationFrame(frame); });
+
+  function frame(t){
+    if (!running) return;
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(function(p){
+      p.y -= p.s; p.x += p.drift + Math.sin((t+p.y)/900)*.12;
+      if (p.y < -12) Object.assign(p, spawn());
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7);
+      ctx.fillStyle = "rgba(214,69,51," + (p.a*.35) + ")"; ctx.fill();
+    });
+    /* pincel: linha fina que some — o spell discreto da página */
+    if (trail.length > 1){
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (var i=1;i<trail.length;i++){
+        var a=trail[i-1], b=trail[i];
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle = "rgba(236,229,216," + (b.life*.14) + ")";
+        ctx.lineWidth = 1 + b.life*1.6; ctx.stroke();
+      }
+      trail.forEach(function(p){ p.life -= .045; });
+      trail = trail.filter(function(p){ return p.life > 0; });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
