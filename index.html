@@ -189,13 +189,35 @@
   .tl-line i{display:block;width:100%;height:100%;background:linear-gradient(180deg,var(--accent),transparent);transform:scaleY(0);transform-origin:top}
 
   /* ===== upgrade: elementos marcantes ===== */
-  #preloader{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center;transition:opacity .5s var(--ease-out)}
-  #preloader.done{opacity:0;pointer-events:none}
-  #preloader .pk{font-family:"Ma Shan Zheng",serif;font-size:5rem;color:#fff;line-height:1.1;text-align:center}
-  #preloader .pk span{color:var(--accent)}
-  #preloader .pl{width:180px;height:2px;background:#2a1512;margin:1.2rem auto 0;overflow:hidden}
-  #preloader .pl i{display:block;height:100%;width:40%;background:var(--accent);animation:pload .9s var(--ease-out) infinite}
-  @keyframes pload{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+  #preloader{position:fixed;inset:0;z-index:200;background:#050404;display:grid;place-items:center;overflow:hidden;
+    transition:opacity .65s var(--ease-out),transform .65s var(--ease-out)}
+  #preloader.done{opacity:0;pointer-events:none;transform:scale(1.06)}
+  #preloader::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(60rem 30rem at 50% 55%, rgba(255,37,18,.20), transparent 62%);
+    animation:introFlash 2.2s var(--ease-out) both}
+  @keyframes introFlash{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
+  .intro-in{position:relative;text-align:center;padding:0 1rem}
+  .intro-kicker{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.42em;color:var(--muted);text-transform:uppercase;
+    opacity:0;animation:introFade .6s var(--ease-out) .1s both}
+  .intro-top1{font-family:"Cormorant Garamond",serif;font-weight:600;line-height:.95;color:#fff;
+    font-size:clamp(4.6rem,17vw,12rem);letter-spacing:.02em;margin:.4rem 0 .2rem;
+    text-shadow:0 0 60px rgba(255,59,36,.45)}
+  .intro-top1 span{display:inline-block;opacity:0;filter:blur(14px);
+    animation:introSlam .55s cubic-bezier(.16,1,.3,1) both}
+  .intro-top1 span:nth-child(1){animation-delay:.25s}
+  .intro-top1 span:nth-child(2){animation-delay:.42s}
+  .intro-top1 span:nth-child(3){animation-delay:.59s;color:var(--accent)}
+  .intro-top1 span:nth-child(4){animation-delay:.76s;color:var(--accent)}
+  @keyframes introSlam{0%{opacity:0;transform:scale(2.6);filter:blur(14px)}60%{opacity:1;filter:blur(0)}
+    100%{opacity:1;transform:scale(1);filter:blur(0)}}
+  .intro-line{height:3px;width:min(480px,72vw);margin:1.1rem auto 1rem;border-radius:99px;
+    background:linear-gradient(90deg,transparent,#ff3b24 25%,#fff 50%,#ff3b24 75%,transparent);
+    box-shadow:0 0 18px rgba(255,59,36,.8);transform:scaleX(0);animation:introLine .7s cubic-bezier(.22,.61,.36,1) .95s both}
+  @keyframes introLine{to{transform:scaleX(1)}}
+  .intro-sub{font-family:"Space Mono",monospace;font-size:clamp(.78rem,2.6vw,1.05rem);letter-spacing:.5em;color:#ece5d8;
+    text-transform:uppercase;opacity:0;transform:translateY(10px);animation:introFade .6s var(--ease-out) 1.15s both}
+  .intro-sub b{color:var(--accent)}
+  @keyframes introFade{to{opacity:1;transform:none}}
   #cursorDot,#cursorRing{position:fixed;top:0;left:0;z-index:180;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}
   #cursorDot{width:7px;height:7px;background:var(--accent)}
   #cursorRing{width:34px;height:34px;border:1.5px solid rgba(255,59,36,.65);transition:width .2s var(--ease-out),height .2s var(--ease-out),background .2s}
@@ -257,6 +279,10 @@
   /* ===== elementos faltantes do kit (v2) ===== */
   #scrollProgress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#a8120d,#ff3b24,#fff);z-index:190;box-shadow:0 0 12px rgba(255,59,36,.7)}
   #spark{position:fixed;inset:0;width:100%;height:100%;z-index:185;pointer-events:none}
+  #mouseTrail{position:fixed;inset:0;width:100%;height:100%;z-index:184;pointer-events:none}
+  #mouseGlow{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;
+    background:radial-gradient(520px circle at var(--mgx,50%) var(--mgy,50%), rgba(255,59,36,.10), transparent 65%)}
+  @media (hover:hover) and (pointer:fine){ body, a, button, summary, .ability, details{cursor:none} }
   .blur-letter{display:inline-block;will-change:filter,transform,opacity}
   .card,.ability{--mx:50%;--my:50%}
   .card::after,.ability::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
@@ -343,7 +369,12 @@
 </style>
 </head>
 <body>
-<div id="preloader" aria-hidden="true"><div><div class="pk">劍龍<span>不退</span></div><div class="pl"><i></i></div></div></div>
+<div id="preloader" aria-hidden="true"><div class="intro-in">
+  <p class="intro-kicker">Where Winds Meet · Fila SA</p>
+  <div class="intro-top1"><span>T</span><span>O</span><span>P</span><span>1</span></div>
+  <div class="intro-line"></div>
+  <p class="intro-sub">Tank · <b>ShungRyu</b></p>
+</div></div>
 <div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div>
 <div id="scrollProgress" aria-hidden="true"></div>
 <nav class="side-dots" aria-label="Progresso da página">
@@ -354,6 +385,8 @@
   <a href="#contato" aria-label="Contato"></a>
 </nav>
 <canvas id="spark" aria-hidden="true"></canvas>
+<canvas id="mouseTrail" aria-hidden="true"></canvas>
+<div id="mouseGlow" aria-hidden="true"></div>
 <div class="wash"></div>
 <canvas id="galaxy" aria-hidden="true"></canvas>
 <canvas id="ink" aria-hidden="true"></canvas>
@@ -768,21 +801,30 @@
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
-  /* preloader curto: o selo abre a página */
+  /* intro épica TOP 1: as letras batem na tela, depois abre para o site */
   var pre = document.getElementById("preloader");
   function hidePre(){ if(pre) pre.classList.add("done"); }
-  if (reduced) hidePre(); else { addEventListener("load", function(){ setTimeout(hidePre, 450); }); setTimeout(hidePre, 1400); }
+  if (reduced) hidePre(); else setTimeout(hidePre, 2150);
 
   /* cursor próprio: ponto firme + anel que persegue */
   if (fine && !reduced){
     var dot = document.getElementById("cursorDot"), ring = document.getElementById("cursorRing");
-    var mx = -100, my = -100, rx = -100, ry = -100;
+    var mx = -100, my = -100, rx = -100, ry = -100, pressed = false, stretch = 1, ang = 0;
     addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY;
-      dot.style.transform = "translate(" + (mx-3.5) + "px," + (my-3.5) + "px)"; }, {passive:true});
+      dot.style.transform = "translate(" + (mx-3.5) + "px," + (my-3.5) + "px) rotate(" + (ang) + "deg) scaleX(" + stretch.toFixed(3) + ")"; }, {passive:true});
+    addEventListener("pointerdown", function(){ pressed = true; }, {passive:true});
+    addEventListener("pointerup", function(){ pressed = false; }, {passive:true});
     (function loop(){
-      rx += (mx-rx)*.16; ry += (my-ry)*.16;
+      var vx = mx-rx, vy = my-ry;
+      rx += vx*.16; ry += vy*.16;
+      var dist = Math.hypot(vx, vy);
+      var target = Math.min(1.5, 1 + dist*.012) * (pressed ? .72 : 1);
+      stretch += (target-stretch)*.18;
+      if (dist > 2) ang = Math.atan2(vy, vx)*180/Math.PI;
       var s = ring.classList.contains("hot") ? 28 : 17;
-      ring.style.transform = "translate(" + (rx-s) + "px," + (ry-s) + "px)";
+      var sy = stretch >= 1 ? 1/Math.sqrt(stretch) : stretch;
+      ring.style.transform = "translate(" + (rx-s) + "px," + (ry-s) + "px) rotate(" + ang.toFixed(1) + "deg) scaleX(" + stretch.toFixed(3) + ") scaleY(" + sy.toFixed(3) + ")";
+      dot.style.transform = "translate(" + (mx-3.5) + "px," + (my-3.5) + "px) rotate(" + ang.toFixed(1) + "deg) scaleX(" + Math.min(1.8, stretch).toFixed(3) + ")";
       requestAnimationFrame(loop);
     })();
     document.querySelectorAll("a,button,.card,summary").forEach(function(el){
@@ -1472,6 +1514,79 @@ void main() {
   el.addEventListener("pointerup", release);
   el.addEventListener("pointercancel", release);
   el.addEventListener("dblclick", function(){ vx = 9; vy = -7; vrot = 12; fly(); });
+})();
+</script>
+<script>
+/* Mouse vivo: rastro de corte vermelho, brasas na velocidade, brilho que persegue */
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (reduced || !fine) return;
+  var cv = document.getElementById("mouseTrail"), glow = document.getElementById("mouseGlow");
+  if (!cv) return;
+  var ctx = cv.getContext("2d");
+  var pts = [], embers = [], running = false, down = false, lx = -1, ly = -1, lastMove = 0;
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  function spawnEmber(x, y, vx, vy){
+    if (embers.length > 90) return;
+    embers.push({x:x, y:y, vx:vx + (Math.random()-.5)*1.6, vy:vy + (Math.random()-.5)*1.6 - .4, life:1, r:.8 + Math.random()*1.8});
+  }
+  function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    var now = performance.now();
+    /* brasas */
+    embers = embers.filter(function(p){ return p.life > 0; });
+    embers.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += .07; p.vx *= .97; p.life -= .028;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(.2, p.r*p.life), 0, 7);
+      ctx.fillStyle = "rgba(255,107,53," + Math.max(0, p.life*.9) + ")"; ctx.fill();
+    });
+    /* fio de corte: some com o tempo, engrossa ao segurar o clique */
+    pts = pts.filter(function(p){ return now - p.t < 340; });
+    if (pts.length > 1){
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      var boost = down ? 1.7 : 1;
+      for (var pass = 0; pass < 2; pass++){
+        for (var i = 1; i < pts.length; i++){
+          var a = pts[i-1], b = pts[i], f = i/pts.length;
+          var fade = 1 - (now - b.t)/340;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          if (pass === 0){
+            ctx.strokeStyle = "rgba(255,59,36," + (fade*f*.38) + ")";
+            ctx.lineWidth = (1 + f*7) * boost;
+            ctx.shadowColor = "rgba(255,59,36,.9)"; ctx.shadowBlur = 14;
+          } else {
+            ctx.strokeStyle = "rgba(255,235,225," + (fade*f*.8) + ")";
+            ctx.lineWidth = (0.5 + f*1.8) * boost;
+            ctx.shadowBlur = 0;
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.shadowBlur = 0;
+    }
+    if (pts.length || embers.length) requestAnimationFrame(frame);
+    else { running = false; ctx.clearRect(0,0,cv.width,cv.height); }
+  }
+  function wake(){ if (!running){ running = true; requestAnimationFrame(frame); } }
+  addEventListener("pointermove", function(e){
+    var now = performance.now();
+    var speed = (lx >= 0) ? Math.hypot(e.clientX-lx, e.clientY-ly) : 0;
+    lx = e.clientX; ly = e.clientY; lastMove = now;
+    pts.push({x:e.clientX, y:e.clientY, t:now});
+    if (pts.length > 26) pts.shift();
+    if (speed > 16){ spawnEmber(e.clientX, e.clientY, (e.clientX-(pts[pts.length-2]||e).x)*.06, (e.clientY-(pts[pts.length-2]||e).y)*.06); if (speed > 42) spawnEmber(e.clientX, e.clientY, 0, 0); }
+    if (glow){
+      glow.style.opacity = "1";
+      glow.style.setProperty("--mgx", e.clientX + "px");
+      glow.style.setProperty("--mgy", e.clientY + "px");
+    }
+    wake();
+  }, {passive:true});
+  addEventListener("pointerdown", function(){ down = true; wake(); }, {passive:true});
+  addEventListener("pointerup", function(){ down = false; }, {passive:true});
+  document.addEventListener("pointerleave", function(){ pts = []; if (glow) glow.style.opacity = "0"; });
 })();
 </script>
 </body>
