@@ -13,7 +13,7 @@
     --bg:#0b0a09; --surface:#161310; --surface2:#1d1915;
     --line:rgba(236,229,216,.10);
     --text:#ece5d8; --muted:#a89f8d;
-    --accent:#d64533; --accent-deep:#a82f20; --gold:#c9a45c;
+    --accent:#e0341e; --accent-deep:#a8120d; --gold:#ff4b33;
     --radius:14px;
     --ease-out:cubic-bezier(.2,.8,.2,1);
   }
@@ -157,6 +157,35 @@
   footer{padding:3rem 0 4rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
   .foot{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
 
+  /* ===== camada animada vermelho/preto (GSAP-ready) ===== */
+  .slash{position:absolute;top:18%;left:-30%;width:70%;height:3px;z-index:3;pointer-events:none;
+    background:linear-gradient(90deg,transparent,#ff3b24 55%,#fff 72%,transparent);
+    transform:rotate(-14deg);opacity:0;filter:drop-shadow(0 0 12px rgba(255,59,36,.8))}
+  .slash.go{animation:slashGo .8s var(--ease-out) forwards}
+  @keyframes slashGo{0%{opacity:0;transform:rotate(-14deg) translateX(-60%)}
+    18%{opacity:1}55%{opacity:1;transform:rotate(-14deg) translateX(120%)}
+    100%{opacity:0;transform:rotate(-14deg) translateX(210%)}}
+  .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:#000;padding:.85rem 0;position:relative;z-index:2}
+  .marquee-track{display:flex;gap:3rem;width:max-content;white-space:nowrap;
+    font-family:"Cormorant Garamond",serif;font-size:1.35rem;letter-spacing:.34em;color:#5c564c;animation:mq 26s linear infinite}
+  .marquee-track b{color:var(--accent);font-weight:600}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .bg-kanji{position:absolute;font-family:"Ma Shan Zheng",serif;color:rgba(255,59,36,.07);line-height:1;
+    pointer-events:none;user-select:none;z-index:0}
+  .card{transform-style:preserve-3d;will-change:transform}
+  .card .kanji{transition:transform .3s var(--ease-out),text-shadow .3s}
+  @media (hover:hover){.card:hover .kanji{transform:translateZ(24px) scale(1.12);text-shadow:0 0 26px rgba(255,59,36,.55)}}
+  .btn-primary{background:linear-gradient(135deg,#ff3b24,#a8120d);position:relative;overflow:hidden}
+  .btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);
+    transform:translateX(-120%);transition:transform .6s var(--ease-out)}
+  @media (hover:hover){.btn-primary:hover::after{transform:translateX(120%)}}
+  .hero h1 .thin{color:var(--accent);-webkit-text-stroke:0}
+  .step .year{transition:text-shadow .3s}
+  @media (hover:hover){.step:hover .year{text-shadow:0 0 22px rgba(255,59,36,.6)}}
+  .tl-line{position:absolute;left:130px;top:0;width:2px;height:100%;background:var(--line);overflow:hidden}
+  .tl-line i{display:block;width:100%;height:100%;background:linear-gradient(180deg,var(--accent),transparent);transform:scaleY(0);transform-origin:top}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
@@ -186,6 +215,7 @@
 <main id="topo" style="position:relative;z-index:2">
   <!-- HERÓI -->
   <div class="wrap hero">
+    <div class="slash" id="slash"></div>
     <div class="hero-grid">
       <div>
         <p class="mono rv" style="--d:0">Mestre de espada · Guardião imóvel · Tank</p>
@@ -196,9 +226,9 @@
           <span class="microcopy">Resposta em 48h · sem compromisso</span>
         </div>
         <div class="proof rv" style="--d:4">
-          <div><b>30+</b><span>anos de prática</span></div>
-          <div><b>0</b><span>recuos registrados*</span></div>
-          <div><b>1</b><span>postura, sempre</span></div>
+          <div><b><span data-count="30">0</span>+</b><span>anos de prática</span></div>
+          <div><b><span data-count="0">0</span></b><span>recuos registrados*</span></div>
+          <div><b><span data-count="1">0</span></b><span>postura, sempre</span></div>
         </div>
       </div>
       <div class="stage rv" style="--d:2" aria-hidden="true">
@@ -209,8 +239,15 @@
     <div class="scroll-cue" aria-hidden="true">Role</div>
   </div>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="mqTrack">
+      <span>NÃO RECUA</span><b>劍龍不退</b><span>30 ANOS EM UMA POSTURA</span><b>守</b><span>QUEM ESTÁ ATRÁS DELE, NÃO CAI</span><b>斷</b>
+    </div>
+  </div>
+
   <!-- FILOSOFIA TANK -->
   <section id="filosofia">
+    <span class="bg-kanji" data-parallax="0.25" style="right:-2rem;top:2rem;font-size:16rem">守</span>
     <div class="wrap">
       <div class="sec-head rv">
         <p class="mono">Filosofia · 坦克之道</p>
@@ -251,13 +288,15 @@
 
   <!-- CAMINHO -->
   <section id="caminho">
+    <span class="bg-kanji" data-parallax="-0.18" style="left:-3rem;bottom:0;font-size:15rem">劍</span>
     <div class="wrap">
       <div class="sec-head rv">
         <p class="mono">O caminho · 修行</p>
         <h2>De aprendiz a muralha</h2>
         <p>A trajetória de quem decidiu que ficar era mais difícil — e mais honroso — do que avançar.</p>
       </div>
-      <div class="timeline">
+      <div class="timeline" style="position:relative">
+        <div class="tl-line" aria-hidden="true"><i id="tlFill"></i></div>
         <div class="step rv"><div class="year">1994</div><div><h3>Primeira postura</h3><p>Começa aos pés do mestre com uma única lição repetida por um ano: ficar de pé onde foi colocado, sem deslocar um centímetro.</p></div></div>
         <div class="step rv"><div class="year">2004</div><div><h3>A lâmina larga</h3><p>Adota a espada pesada de guarda larga. Menos rápida, mais honesta: feita para receber impacto, não para impressionar.</p></div></div>
         <div class="step rv"><div class="year">2016</div><div><h3>Guardião de dojo</h3><p>Passa a sustentar a posição de escudo em apresentações e treinos coletivos — o aluno mais novo fica sempre atrás dele.</p></div></div>
@@ -330,7 +369,7 @@
   function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
   resize(); addEventListener("resize", resize);
   function spawn(){ return {x:Math.random()*W, y:H + 10, r:Math.random()*2+0.6, s:Math.random()*.35+.12, drift:(Math.random()-.5)*.3, a:Math.random()*.5+.15}; }
-  for (var i=0;i<70;i++){ var p=spawn(); p.y=Math.random()*H; parts.push(p); }
+  for (var i=0;i<115;i++){ var p=spawn(); p.y=Math.random()*H; parts.push(p); }
 
   var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   if (fine) addEventListener("pointermove", function(e){
@@ -347,7 +386,7 @@
       p.y -= p.s; p.x += p.drift + Math.sin((t+p.y)/900)*.12;
       if (p.y < -12) Object.assign(p, spawn());
       ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7);
-      ctx.fillStyle = "rgba(214,69,51," + (p.a*.35) + ")"; ctx.fill();
+      ctx.fillStyle = "rgba(255,59,36," + (p.a*.5) + ")"; ctx.fill();
     });
     /* pincel: linha fina que some — o spell discreto da página */
     if (trail.length > 1){
@@ -364,6 +403,83 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  /* marquee sem emenda: duplica a faixa */
+  var mq = document.getElementById("mqTrack");
+  if (mq) mq.innerHTML += mq.innerHTML;
+
+  /* contadores do herói */
+  var counted = false;
+  function runCounters(){
+    if (counted) return; counted = true;
+    document.querySelectorAll("[data-count]").forEach(function(el){
+      var target = +el.dataset.count;
+      if (reduced || target === 0){ el.textContent = target; return; }
+      var t0 = performance.now(), dur = 1100;
+      (function tick(t){
+        var p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+        el.textContent = Math.round(target*e);
+        if (p<1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+  runCounters();
+
+  /* corte luminoso: quando o selo carimba e ao clicar no CTA do herói */
+  var slash = document.getElementById("slash");
+  function doSlash(){ if(!slash||reduced) return; slash.classList.remove("go"); void slash.offsetWidth; slash.classList.add("go"); }
+  setTimeout(doSlash, 800);
+  var heroCta = document.querySelector(".hero .btn-primary");
+  if (heroCta) heroCta.addEventListener("click", doSlash);
+
+  if (reduced || !fine) return;
+
+  /* botões magnéticos (suaves, Jakub: volta com ease-out) */
+  document.querySelectorAll(".btn-primary").forEach(function(btn){
+    btn.addEventListener("pointermove", function(e){
+      var r = btn.getBoundingClientRect();
+      var x = (e.clientX - r.left - r.width/2) / r.width;
+      var y = (e.clientY - r.top - r.height/2) / r.height;
+      btn.style.transform = "translate(" + (x*10) + "px," + (y*8) + "px)";
+    });
+    btn.addEventListener("pointerleave", function(){ btn.style.transform = ""; });
+  });
+
+  /* cards com tilt de pergaminho */
+  document.querySelectorAll(".card").forEach(function(card){
+    card.addEventListener("pointermove", function(e){
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+      card.style.transform = "perspective(800px) rotateY(" + (x*7) + "deg) rotateX(" + (-y*7) + "deg) translateY(-4px)";
+    });
+    card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+  });
+
+  /* GSAP: parallax + fio da timeline (só se carregou) */
+  if (window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll("[data-parallax]").forEach(function(el){
+      gsap.to(el, {yPercent: (+el.dataset.parallax)*100, ease:"none",
+        scrollTrigger:{trigger: el.parentElement, start:"top bottom", end:"bottom top", scrub: 1.2}});
+    });
+    gsap.to(".kanji-big", {y: -60, ease:"none",
+      scrollTrigger:{trigger:".hero", start:"top top", end:"bottom top", scrub: 1}});
+    var fill = document.getElementById("tlFill");
+    if (fill) gsap.to(fill, {scaleY:1, ease:"none",
+      scrollTrigger:{trigger:".timeline", start:"top 75%", end:"bottom 45%", scrub:.6}});
+    gsap.utils.toArray(".quote blockquote").forEach(function(q){
+      gsap.fromTo(q, {letterSpacing:"0.06em"}, {letterSpacing:"0em", ease:"none",
+        scrollTrigger:{trigger:q, start:"top 85%", end:"top 45%", scrub:1}});
+    });
+  }
 })();
 </script>
 </body>
