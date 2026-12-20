@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ShungRyu — o escudo que não se move</title>
 <meta name="description" content="Site-exemplo de ShungRyu, mestre de espada lendário e guardião imóvel: tinta, aço e muralha.">
+<link rel="icon" type="image/svg+xml" href="./assets/logo-tank.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Ma+Shan+Zheng&family=Manrope:wght@400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
@@ -281,6 +282,43 @@
   .pc-meta b{font-family:"Cormorant Garamond",serif;font-size:1.5rem;display:block;line-height:1}
   .pc-meta span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 
+  /* ===== rei tank: logo, Top 1 SA, arsenal, efeitos ===== */
+  .hero-logo-wrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,62vw);aspect-ratio:200/220;z-index:2}
+  .hero-logo-wrap::before{content:"";position:absolute;inset:-38%;border-radius:50%;z-index:-1;
+    background:conic-gradient(from 0deg, transparent 0deg, rgba(255,59,36,.16) 12deg, transparent 26deg, rgba(255,176,46,.10) 40deg, transparent 60deg, rgba(255,59,36,.16) 90deg, transparent 120deg, rgba(255,176,46,.10) 160deg, transparent 200deg, rgba(255,59,36,.16) 240deg, transparent 280deg, rgba(255,176,46,.10) 320deg, transparent 360deg);
+    animation:rays 40s linear infinite}
+  @keyframes rays{to{transform:rotate(360deg)}}
+  .hero-logo{width:100%;height:100%;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(255,59,36,.35));
+    animation:logoFloat 5s ease-in-out infinite}
+  @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .brand img{width:32px;height:35px;display:block}
+  .rank-pill{display:inline-flex;align-items:center;gap:.55rem;margin-top:1.4rem;padding:.55rem 1.1rem;border-radius:999px;
+    background:linear-gradient(90deg,#8f0f06,#e0341e,#8f0f06);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+    box-shadow:0 8px 26px rgba(255,59,36,.35);position:relative;overflow:hidden}
+  .rank-pill::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
+    transform:translateX(-120%);animation:shineMove 3.2s ease-in-out infinite}
+  @keyframes shineMove{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+  .crown-spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffb02e;box-shadow:0 0 10px 2px rgba(255,176,46,.8);
+    pointer-events:none;animation:crownUp 2.6s ease-out forwards;z-index:5}
+  @keyframes crownUp{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:1}
+    100%{opacity:0;transform:translateY(-90px) translateX(14px) scale(1.15)}}
+  .shock{position:absolute;border:3px solid var(--accent);border-radius:50%;pointer-events:none;z-index:6;
+    transform:translate(-50%,-50%);animation:shockGo .7s var(--ease-out) forwards}
+  @keyframes shockGo{from{width:20px;height:20px;opacity:1}to{width:340px;height:340px;opacity:0}}
+  .equip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+  @media (max-width:900px){.equip-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.equip-grid{grid-template-columns:1fr}}
+  .equip{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.7rem 1.4rem;overflow:hidden;
+    transition:transform .25s var(--ease-out),border-color .25s}
+  @media (hover:hover){.equip:hover{transform:translateY(-5px);border-color:rgba(255,176,46,.55)}}
+  .equip .slot{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .equip .ek{font-family:"Ma Shan Zheng",serif;font-size:2.6rem;color:var(--accent);line-height:1.1;margin:.5rem 0}
+  .equip h3{font-family:"Cormorant Garamond",serif;font-size:1.35rem;margin-bottom:.3rem}
+  .equip p{color:var(--muted);font-size:.9rem}
+  .equip .rarity{position:absolute;top:1rem;right:1rem;font-size:.62rem;font-weight:800;letter-spacing:.18em;color:#1a1206;
+    background:linear-gradient(135deg,#ffe9b0,#ffb02e);padding:.28rem .6rem;border-radius:999px}
+  .avatar-logo{width:96px;height:106px;object-fit:contain;transform:translateZ(30px);filter:drop-shadow(0 0 18px rgba(255,59,36,.45))}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
@@ -302,7 +340,7 @@
 
 <header id="topbar">
   <div class="wrap nav">
-    <a class="brand" href="#topo"><span class="seal-mini">劍</span> SHUNGRYU</a>
+    <a class="brand" href="#topo"><img src="./assets/logo-tank.svg" alt="Logo ShungRyu tank"> SHUNGRYU</a>
     <nav class="links" aria-label="Navegação principal">
       <a href="#filosofia">Filosofia</a>
       <a href="#caminho">Caminho</a>
@@ -325,14 +363,16 @@
           <a class="btn btn-primary" href="#contato">Solicitar demonstração</a>
           <span class="microcopy">Resposta em 48h · sem compromisso</span>
         </div>
+        <div class="rv" style="--d:4"><span class="rank-pill">♛ Top 1 Tank · Fila SA · Where Winds Meet</span></div>
         <div class="proof rv" style="--d:4">
           <div><b><span data-count="30">0</span>+</b><span>anos de prática</span></div>
           <div><b><span data-count="0">0</span></b><span>recuos registrados*</span></div>
           <div><b><span data-count="1">0</span></b><span>postura, sempre</span></div>
         </div>
       </div>
-      <div class="stage rv" style="--d:2" aria-hidden="true">
-        <div class="kanji-big">劍龍不退</div>
+      <div class="stage rv" style="--d:2" id="heroStage">
+        <div class="kanji-big" aria-hidden="true">劍龍不退</div>
+        <div class="hero-logo-wrap" aria-hidden="true"><img class="hero-logo" src="./assets/logo-tank.svg" alt=""></div>
         <div class="seal" id="seal">劍<br>龍</div>
         <div class="ring-wrap" aria-hidden="true">
           <svg viewBox="0 0 150 150"><defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
@@ -476,6 +516,23 @@
     </div>
   </section>
 
+  <!-- ARSENAL DO REI -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="mono">Arsenal do rei · 王之裝備</p>
+        <h2>Equipamento<br>de <span style="color:var(--accent)">quem não cai</span></h2>
+        <p>Cada peça existe para uma única função: continuar de pé quando todos os outros já caíram.</p>
+      </div>
+      <div class="equip-grid">
+        <article class="equip card rv"><span class="rarity">LENDÁRIO</span><div class="slot">Arma principal</div><div class="ek">劍</div><h3>Lâmina da Muralha</h3><p>Espada pesada de guarda larga, feita para receber impacto — não para impressionar.</p></article>
+        <article class="equip card rv"><span class="rarity">LENDÁRIO</span><div class="slot">Defesa</div><div class="ek">守</div><h3>Égide do Firmamento</h3><p>A postura vira armadura: base larga, centro baixo, zero terreno cedido.</p></article>
+        <article class="equip card rv"><span class="rarity">MÍTICO</span><div class="slot">Insígnia</div><div class="ek">龍</div><h3>Selo de Dragão</h3><p>A marca registrada de quem segura a fila SA inteira nas costas.</p></article>
+        <article class="equip card rv"><span class="rarity">LENDÁRIO</span><div class="slot">Utilitário</div><div class="ek">穩</div><h3>Botas do Enraizamento</h3><p>Não foram feitas para correr. Foram feitas para nunca precisar.</p></article>
+      </div>
+    </div>
+  </section>
+
   <!-- FICHA DO TANK -->
   <section>
     <div class="wrap">
@@ -485,11 +542,11 @@
       </div>
       <div class="profile-card rv" id="profileCard">
         <div class="pc-head">
-          <div class="pc-avatar">龍</div>
+          <img class="avatar-logo" src="./assets/logo-tank.svg" alt="Logo tank do ShungRyu">
           <div>
-            <span class="pc-role">Tank · Guardião</span>
+            <span class="pc-role">♛ Tank · Top 1 Fila SA</span>
             <div class="pc-name">ShungRyu, o Imóvel</div>
-            <p style="color:var(--muted)">Linha de frente · escudo vivo · Nível lendário</p>
+            <p style="color:var(--muted)">Where Winds Meet · linha de frente · escudo vivo · Nível lendário</p>
           </div>
         </div>
         <div class="pc-meta">
@@ -1154,6 +1211,43 @@ void main() {
       });
     }, {passive:true});
   }
+})();
+</script>
+<script>
+/* Efeitos de rei: onda de choque do Corte Único + faíscas de coroa */
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* shockwave ao soltar o Corte Único na demo */
+  var counter = document.getElementById("counterBtn");
+  var figure = document.querySelector(".tank-figure");
+  if (counter && figure && !reduced) counter.addEventListener("click", function(){
+    var r = figure.getBoundingClientRect();
+    var s = document.createElement("span");
+    s.className = "shock";
+    s.style.left = "50%"; s.style.top = "38%"; s.style.position = "absolute";
+    figure.style.position = "relative";
+    figure.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 750);
+  });
+
+  /* faíscas douradas de coroa: herói + ficha */
+  if (reduced) return;
+  function spawnSparks(host){
+    if (!host || document.hidden) return;
+    for (var i=0;i<3;i++){
+      var s = document.createElement("span");
+      s.className = "crown-spark";
+      s.style.left = (15 + Math.random()*70) + "%";
+      s.style.bottom = (20 + Math.random()*35) + "%";
+      host.appendChild(s);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(s), 2600);
+    }
+  }
+  var stage = document.getElementById("heroStage");
+  var card = document.getElementById("profileCard");
+  if (stage){ stage.style.position = "relative"; setInterval(function(){ spawnSparks(stage); }, 900); spawnSparks(stage); }
+  if (card){ card.style.position = "relative"; setInterval(function(){ spawnSparks(card); }, 1400); }
 })();
 </script>
 </body>
