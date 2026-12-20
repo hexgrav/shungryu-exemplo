@@ -283,7 +283,9 @@
   .pc-meta span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 
   /* ===== rei tank: logo, Top 1 SA, arsenal, efeitos ===== */
-  .hero-logo-wrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,62vw);aspect-ratio:200/220;z-index:2}
+  .hero-logo-wrap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,62vw);aspect-ratio:200/220;z-index:2;cursor:grab;touch-action:none;user-select:none}
+  .hero-logo-wrap.grabbing{cursor:grabbing}
+  .throw-hint{position:absolute;left:50%;bottom:-1.2rem;transform:translateX(-50%);white-space:nowrap}
   .hero-logo-wrap::before{content:"";position:absolute;inset:-38%;border-radius:50%;z-index:-1;
     background:conic-gradient(from 0deg, transparent 0deg, rgba(255,59,36,.16) 12deg, transparent 26deg, rgba(255,176,46,.10) 40deg, transparent 60deg, rgba(255,59,36,.16) 90deg, transparent 120deg, rgba(255,176,46,.10) 160deg, transparent 200deg, rgba(255,59,36,.16) 240deg, transparent 280deg, rgba(255,176,46,.10) 320deg, transparent 360deg);
     animation:rays 40s linear infinite}
@@ -319,6 +321,18 @@
     background:linear-gradient(135deg,#ffe9b0,#ffb02e);padding:.28rem .6rem;border-radius:999px}
   .avatar-logo{width:96px;height:106px;object-fit:contain;transform:translateZ(30px);filter:drop-shadow(0 0 18px rgba(255,59,36,.45))}
 
+  /* ===== scroll feelings ===== */
+  .side-dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:120;display:flex;flex-direction:column;gap:.65rem}
+  .side-dots a{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,59,36,.6);background:transparent;transition:all .25s var(--ease-out);display:block}
+  .side-dots a.active{background:var(--accent);transform:scale(1.45);box-shadow:0 0 12px rgba(255,59,36,.8)}
+  @media (hover:hover){.side-dots a:hover{background:rgba(255,59,36,.5)}}
+  @media (max-width:760px){.side-dots{display:none}}
+  .slash-line{height:2px;width:min(1180px,92vw);margin:0 auto;position:relative;overflow:visible}
+  .slash-line i{display:block;height:100%;background:linear-gradient(90deg,transparent,#ff3b24 30%,#fff 50%,#ff3b24 70%,transparent);
+    transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.22,.61,.36,1)}
+  .slash-line.in i{transform:scaleX(1)}
+  .skewable{transition:transform .18s ease-out}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
@@ -332,6 +346,13 @@
 <div id="preloader" aria-hidden="true"><div><div class="pk">劍龍<span>不退</span></div><div class="pl"><i></i></div></div></div>
 <div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div>
 <div id="scrollProgress" aria-hidden="true"></div>
+<nav class="side-dots" aria-label="Progresso da página">
+  <a href="#topo" aria-label="Início"></a>
+  <a href="#demo" aria-label="Demo do tank"></a>
+  <a href="#filosofia" aria-label="Filosofia"></a>
+  <a href="#caminho" aria-label="Caminho"></a>
+  <a href="#contato" aria-label="Contato"></a>
+</nav>
 <canvas id="spark" aria-hidden="true"></canvas>
 <div class="wash"></div>
 <canvas id="laser" class="flux-lines-canvas" aria-hidden="true"></canvas>
@@ -372,7 +393,8 @@
       </div>
       <div class="stage rv" style="--d:2" id="heroStage">
         <div class="kanji-big" aria-hidden="true">劍龍不退</div>
-        <div class="hero-logo-wrap" aria-hidden="true"><img class="hero-logo" src="./assets/logo-tank.svg" alt=""></div>
+        <div class="hero-logo-wrap" id="throwLogo" role="button" tabindex="0" aria-label="Escudo do ShungRyu: pegue e jogue"><img class="hero-logo" src="./assets/logo-tank.svg" alt="" draggable="false"></div>
+        <span class="mono throw-hint" aria-hidden="true">Pegue o escudo e jogue</span>
         <div class="seal" id="seal">劍<br>龍</div>
         <div class="ring-wrap" aria-hidden="true">
           <svg viewBox="0 0 150 150"><defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
@@ -389,6 +411,8 @@
       <span>NÃO RECUA</span><b>劍龍不退</b><span>30 ANOS EM UMA POSTURA</span><b>守</b><span>QUEM ESTÁ ATRÁS DELE, NÃO CAI</span><b>斷</b>
     </div>
   </div>
+
+  <div class="slash-line" aria-hidden="true"><i></i></div>
 
   <!-- DEMO INTERATIVA DO TANK -->
   <section id="demo" style="padding-top:5rem">
@@ -428,6 +452,8 @@
       </div>
     </div>
   </section>
+
+  <div class="slash-line" aria-hidden="true"><i></i></div>
 
   <!-- FILOSOFIA TANK -->
   <section id="filosofia">
@@ -496,6 +522,8 @@
       <p class="who rv">ShungRyu · máxima do dojo</p>
     </div>
   </section>
+
+  <div class="slash-line" aria-hidden="true"><i></i></div>
 
   <!-- CAMINHO -->
   <section id="caminho">
@@ -1248,6 +1276,134 @@ void main() {
   var card = document.getElementById("profileCard");
   if (stage){ stage.style.position = "relative"; setInterval(function(){ spawnSparks(stage); }, 900); spawnSparks(stage); }
   if (card){ card.style.position = "relative"; setInterval(function(){ spawnSparks(card); }, 1400); }
+})();
+</script>
+<script>
+/* Scroll feelings: dots de seção, fio de corte, skew por velocidade */
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* dots laterais acompanham a seção visível */
+  var dots = document.querySelectorAll(".side-dots a");
+  var ids = ["topo","demo","filosofia","caminho","contato"];
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting){
+          var idx = ids.indexOf(e.target.id);
+          dots.forEach(function(d, i){ d.classList.toggle("active", i === idx); });
+        }
+      });
+    }, {threshold:.3});
+    ids.forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  /* fios de corte se desenham ao entrar */
+  var io2 = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io2.unobserve(e.target); } });
+  }, {threshold:.4});
+  document.querySelectorAll(".slash-line").forEach(function(el){ io2.observe(el); });
+
+  /* títulos inclinam com a velocidade do scroll e voltam sozinhos */
+  if (reduced) return;
+  var heads = document.querySelectorAll(".sec-head h2, .quote blockquote");
+  var lastY = scrollY, skew = 0, ticking = false;
+  function applySkew(){
+    ticking = false;
+    heads.forEach(function(h){ h.style.transform = "skewY(" + skew.toFixed(2) + "deg)"; });
+  }
+  function decay(){
+    skew *= .88;
+    if (Math.abs(skew) > .05){
+      heads.forEach(function(h){ h.style.transform = "skewY(" + skew.toFixed(2) + "deg)"; });
+      requestAnimationFrame(decay);
+    } else {
+      heads.forEach(function(h){ h.style.transform = ""; });
+    }
+  }
+  addEventListener("scroll", function(){
+    var v = scrollY - lastY; lastY = scrollY;
+    var next = Math.max(-5, Math.min(5, v * .045));
+    if (Math.abs(next) > Math.abs(skew)) skew = next;
+    if (!ticking){ ticking = true; requestAnimationFrame(function(){ applySkew(); requestAnimationFrame(decay); }); }
+  }, {passive:true});
+})();
+</script>
+<script>
+/* Pegar e jogar: o escudo voa com física, quica e volta ao trono */
+(function(){
+  var el = document.getElementById("throwLogo");
+  var stage = document.getElementById("heroStage");
+  if (!el || !stage) return;
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dragging = false, flying = false, ox = 0, oy = 0;
+  var x = 0, y = 0, vx = 0, vy = 0, rot = 0, vrot = 0;
+  var last = null, lastT = 0;
+
+  function place(){
+    el.style.transform = "translate(calc(-50% + " + x + "px), calc(-50% + " + y + "px)) rotate(" + rot + "deg)";
+  }
+  function bounds(){
+    var sr = stage.getBoundingClientRect(), er = el.getBoundingClientRect();
+    return { hw: sr.width/2 - er.width/2 - 6, hh: sr.height/2 - er.height/2 - 6 };
+  }
+  function fly(){
+    if (dragging) return;
+    flying = true;
+    var b = bounds();
+    (function step(){
+      if (dragging){ flying = false; return; }
+      x += vx; y += vy; rot += vrot;
+      vx *= .965; vy *= .965; vrot *= .94;
+      if (x >  b.hw){ x =  b.hw; vx = -Math.abs(vx)*.72; }
+      if (x < -b.hw){ x = -b.hw; vx =  Math.abs(vx)*.72; }
+      if (y >  b.hh){ y =  b.hh; vy = -Math.abs(vy)*.72; }
+      if (y < -b.hh){ y = -b.hh; vy =  Math.abs(vy)*.72; }
+      place();
+      if (Math.abs(vx) + Math.abs(vy) > .4 || Math.abs(vrot) > .15){ requestAnimationFrame(step); }
+      else { flying = false; setTimeout(returnHome, reduced ? 0 : 700); }
+    })();
+  }
+  function returnHome(){
+    if (dragging || flying) return;
+    (function step(){
+      if (dragging || flying) return;
+      x *= .88; y *= .88; rot *= .88;
+      place();
+      if (Math.abs(x) + Math.abs(y) > 1 || Math.abs(rot) > 1) requestAnimationFrame(step);
+      else { x = 0; y = 0; rot = 0; place(); el.style.transform = ""; }
+    })();
+  }
+
+  el.addEventListener("pointerdown", function(e){
+    dragging = true; flying = false; el.classList.add("grabbing");
+    try { el.setPointerCapture(e.pointerId); } catch(_){}
+    var r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    ox = e.clientX - (r.left + r.width/2); oy = e.clientY - (r.top + r.height/2);
+    last = {x:e.clientX, y:e.clientY}; lastT = performance.now(); vx = 0; vy = 0; vrot = 0;
+    e.preventDefault();
+  });
+  el.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    var sr = stage.getBoundingClientRect();
+    var b = bounds();
+    x = Math.max(-b.hw, Math.min(b.hw, (e.clientX - sr.left - sr.width/2) - ox + (e.clientX - (sr.left+sr.width/2)) - (e.clientX - sr.left - sr.width/2)));
+    y = Math.max(-b.hh, Math.min(b.hh, (e.clientY - sr.top - sr.height/2) - oy + (e.clientY - (sr.top+sr.height/2)) - (e.clientY - sr.top - sr.height/2)));
+    var now = performance.now(), dt = Math.max(1, now - lastT);
+    vx = (e.clientX - last.x)/dt*16; vy = (e.clientY - last.y)/dt*16;
+    vrot = Math.max(-14, Math.min(14, vx*.55));
+    last = {x:e.clientX, y:e.clientY}; lastT = now;
+    place();
+  });
+  function release(){
+    if (!dragging) return;
+    dragging = false; el.classList.remove("grabbing");
+    if (reduced){ vx = 0; vy = 0; vrot = 0; setTimeout(returnHome, 300); return; }
+    fly();
+  }
+  el.addEventListener("pointerup", release);
+  el.addEventListener("pointercancel", release);
+  el.addEventListener("dblclick", function(){ vx = 9; vy = -7; vrot = 12; fly(); });
 })();
 </script>
 </body>
