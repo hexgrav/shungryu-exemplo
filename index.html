@@ -326,6 +326,38 @@
   #mouseGlow{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;
     background:radial-gradient(520px circle at var(--mgx,50%) var(--mgy,50%), rgba(31,214,122,.10), transparent 65%)}
   @media (hover:hover) and (pointer:fine){ body, a, button, summary, .ability, details{cursor:none} }
+  /* ===== mouse v2 + 3D pelo site ===== */
+  #sparkleTrail{position:fixed;inset:0;width:100%;height:100%;z-index:183;pointer-events:none}
+  #cursorHalo{position:fixed;top:0;left:0;width:58px;height:58px;z-index:179;pointer-events:none;border-radius:50%;
+    border:1.5px dashed rgba(255,176,46,.55);animation:haloSpin 9s linear infinite}
+  @keyframes haloSpin{to{transform:rotate(360deg)}}
+  @media (hover:none),(pointer:coarse){#cursorHalo{display:none}}
+  .mouse-ripple{position:fixed;z-index:186;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+    border:2px solid rgba(31,214,122,.9);box-shadow:0 0 14px rgba(31,214,122,.6);pointer-events:none;
+    animation:rippleGo .55s var(--ease-out) forwards}
+  @keyframes rippleGo{from{transform:scale(1);opacity:1}to{transform:scale(6);opacity:0}}
+  .stage{perspective:1100px}
+  .kanji-big{transform:translateZ(46px) rotateY(var(--hx,0deg)) rotateX(var(--hy,0deg));transition:transform .25s ease-out}
+  .hero-ring{position:absolute;left:50%;top:52%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;
+    border:2px solid rgba(31,214,122,.4);transform:rotateX(72deg) translateZ(-30px);pointer-events:none;
+    box-shadow:0 0 30px rgba(31,214,122,.18) inset}
+  .hero-ring.hr2{width:240px;height:240px;margin:-120px 0 0 -120px;border-color:rgba(255,176,46,.45);transform:rotateX(72deg) translateZ(26px)}
+  .hero-cross{position:absolute;left:50%;top:8%;width:54px;height:54px;margin-left:-27px;transform:translateZ(70px);pointer-events:none;
+    filter:drop-shadow(0 0 16px rgba(31,214,122,.9));animation:crossFloat 4s ease-in-out infinite alternate}
+  .hero-cross::before,.hero-cross::after{content:"";position:absolute;background:linear-gradient(180deg,#8fffc4,#12b06e);border-radius:6px}
+  .hero-cross::before{left:50%;top:0;width:16px;height:54px;margin-left:-8px}
+  .hero-cross::after{top:50%;left:0;width:54px;height:16px;margin-top:-8px}
+  @keyframes crossFloat{from{margin-top:0}to{margin-top:-16px}}
+  .hero-shard{position:absolute;width:13px;height:13px;background:linear-gradient(135deg,#6affb0,#0a7d4f);transform:rotate(45deg);
+    box-shadow:0 0 16px rgba(31,214,122,.8);pointer-events:none;animation:shardFloat 5s ease-in-out infinite alternate}
+  .hero-shard.hs1{left:10%;top:22%;transform:rotate(45deg) translateZ(60px)}
+  .hero-shard.hs2{right:12%;top:34%;width:9px;height:9px;animation-delay:-1.8s}
+  .hero-shard.hs3{left:16%;bottom:18%;width:10px;height:10px;animation-delay:-3s}
+  .ability{transform-style:preserve-3d;will-change:transform}
+  .ability .ico{transform:translateZ(26px);box-shadow:0 10px 24px rgba(31,214,122,.35)}
+  .equip{transform-style:preserve-3d}
+  .equip .ek{transform:translateZ(22px)}
+  .final{transform-style:preserve-3d}
   .blur-letter{display:inline-block;will-change:filter,transform,opacity}
   .card,.ability{--mx:50%;--my:50%}
   .card::after,.ability::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
@@ -418,7 +450,7 @@
   <div class="intro-line"></div>
   <p class="intro-sub">Healer · <b>J, o Mais Safado</b></p>
 </div></div>
-<div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div>
+<div id="cursorDot" aria-hidden="true"></div><div id="cursorRing" aria-hidden="true"></div><div id="cursorHalo" aria-hidden="true"></div>
 <div id="scrollProgress" aria-hidden="true"></div>
 <nav class="side-dots" aria-label="Progresso da página">
   <a href="#topo" aria-label="Início"></a>
@@ -429,6 +461,7 @@
 </nav>
 <canvas id="spark" aria-hidden="true"></canvas>
 <canvas id="mouseTrail" aria-hidden="true"></canvas>
+<canvas id="sparkleTrail" aria-hidden="true"></canvas>
 <div id="mouseGlow" aria-hidden="true"></div>
 <div class="wash"></div>
 <canvas id="galaxy" aria-hidden="true"></canvas>
@@ -469,6 +502,12 @@
       </div>
       <div class="stage rv" style="--d:2" id="heroStage">
         <div class="kanji-big" aria-hidden="true">癒命之光</div>
+        <div class="hero-ring" aria-hidden="true"></div>
+        <div class="hero-ring hr2" aria-hidden="true"></div>
+        <div class="hero-cross" aria-hidden="true"></div>
+        <span class="hero-shard hs1" aria-hidden="true"></span>
+        <span class="hero-shard hs2" aria-hidden="true"></span>
+        <span class="hero-shard hs3" aria-hidden="true"></span>
         <div class="seal" id="seal">癒<br>光</div>
         <div class="ring-wrap" aria-hidden="true">
           <svg viewBox="0 0 150 150"><defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
@@ -1695,6 +1734,96 @@ void main() {
       world.classList.remove("tilting"); world.style.transform = "";
     });
   }
+})();
+</script>
+<script>
+/* Mouse v2 + 3D pelo site: halo que persegue, estrelas, onda no clique, tilt geral */
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (reduced || !fine) return;
+
+  /* halo dourado girando, com atraso maior que o anel */
+  var halo = document.getElementById("cursorHalo");
+  var mx = -100, my = -100, hx = -100, hy = -100;
+  addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY; }, {passive:true});
+  if (halo) (function loop(){
+    hx += (mx-hx)*.07; hy += (my-hy)*.07;
+    halo.style.translate = (hx-29) + "px " + (hy-29) + "px";
+    requestAnimationFrame(loop);
+  })();
+
+  /* onda de cura a cada clique */
+  addEventListener("pointerdown", function(e){
+    var r = document.createElement("span");
+    r.className = "mouse-ripple";
+    r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
+    document.body.appendChild(r);
+    setTimeout(function(){ r.remove(); }, 600);
+  }, {passive:true});
+
+  /* estrelinhas douradas/verde que nascem no rastro */
+  var cv = document.getElementById("sparkleTrail");
+  if (cv){
+    var ctx = cv.getContext("2d"), stars = [], running = false, lx = -1, ly = -1, acc = 0;
+    function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+    size(); addEventListener("resize", size);
+    function starPath(x, y, s, rot){
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+      ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s);
+      ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    function frame(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      stars = stars.filter(function(p){ return p.life > 0; });
+      stars.forEach(function(p){
+        p.y -= p.vy; p.x += p.vx; p.rot += p.vr; p.life -= .02;
+        ctx.fillStyle = p.gold ? "rgba(255,196,64," + Math.max(0,p.life) + ")" : "rgba(111,255,176," + Math.max(0,p.life) + ")";
+        starPath(p.x, p.y, p.s * Math.max(.15, p.life), p.rot);
+      });
+      if (stars.length) requestAnimationFrame(frame);
+      else { running = false; ctx.clearRect(0,0,cv.width,cv.height); }
+    }
+    function wake(){ if (!running){ running = true; requestAnimationFrame(frame); } }
+    addEventListener("pointermove", function(e){
+      if (lx >= 0){
+        acc += Math.hypot(e.clientX-lx, e.clientY-ly);
+        if (acc > 26 && stars.length < 44){
+          acc = 0;
+          stars.push({x:e.clientX + (Math.random()-.5)*10, y:e.clientY + (Math.random()-.5)*10,
+            vx:(Math.random()-.5)*.5, vy:.4 + Math.random()*.8, life:1, s:5 + Math.random()*6,
+            rot:Math.random()*3, vr:(Math.random()-.5)*.08, gold:Math.random() > .45});
+          wake();
+        }
+      }
+      lx = e.clientX; ly = e.clientY;
+    }, {passive:true});
+  }
+
+  /* herói em camadas: o kanji encara o mouse */
+  var heroStage = document.getElementById("heroStage");
+  if (heroStage){
+    var hero = heroStage.closest(".hero") || heroStage;
+    hero.addEventListener("pointermove", function(e){
+      var r = heroStage.getBoundingClientRect();
+      var x = (e.clientX-r.left)/r.width - .5, y = (e.clientY-r.top)/r.height - .5;
+      heroStage.style.setProperty("--hx", (x*14) + "deg");
+      heroStage.style.setProperty("--hy", (-y*10) + "deg");
+    }, {passive:true});
+  }
+
+  /* tilt 3D nas habilidades e no CTA final */
+  function tilt(el, max){
+    el.addEventListener("pointermove", function(e){
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX-r.left)/r.width - .5, y = (e.clientY-r.top)/r.height - .5;
+      el.style.transform = "perspective(850px) rotateY(" + (x*max) + "deg) rotateX(" + (-y*max) + "deg)";
+    });
+    el.addEventListener("pointerleave", function(){ el.style.transform = ""; });
+  }
+  document.querySelectorAll(".ability").forEach(function(el){ tilt(el, 9); });
+  document.querySelectorAll(".final").forEach(function(el){ tilt(el, 4); });
 })();
 </script>
 </body>
